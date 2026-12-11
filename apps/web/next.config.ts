@@ -11,7 +11,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@conforma/core"],
   // Fotos de Unsplash (licencia libre) servidas por el optimizador: el visitante no contacta con terceros.
   images: {
     formats: ["image/avif", "image/webp"],

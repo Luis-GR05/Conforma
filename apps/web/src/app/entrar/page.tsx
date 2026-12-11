@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RegisterServiceWorker } from "@/components/app/install";
 import { Wordmark } from "@/components/logo";
-import { isDemoMode } from "@/lib/server/data-source";
+import { isDemoMode } from "@/lib/server/demo-mode";
 import { currentUser } from "@/lib/server/app/session";
 import { demoLogin } from "../app/actions";
 import { LoginForm } from "./login-form";

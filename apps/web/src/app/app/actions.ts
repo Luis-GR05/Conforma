@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CITIES, type CityId } from "@/lib/demo/data";
-import { isDemoMode } from "@/lib/server/data-source";
+import { isDemoMode } from "@/lib/server/demo-mode";
 import { clearSessionCookie, readSessionToken, requireViewer, setSessionCookie } from "@/lib/server/app/session";
 import {
   addCenter,

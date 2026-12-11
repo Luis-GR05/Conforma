@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Aviso legal" };
 
 export default function AvisoLegalPage() {
   return (
-    <LegalPage title="Aviso legal" updated={{ iso: "2026-10-21", label: "21 de octubre de 2026" }}>
+    <LegalPage title="Aviso legal" updated={{ iso: "2026-12-11", label: "11 de diciembre de 2026" }}>
       <h2>Titular del sitio web</h2>
       <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de los datos del titular:</p>
       <dl className="grid gap-2 sm:grid-cols-[10rem_1fr]">
@@ -23,13 +23,13 @@ export default function AvisoLegalPage() {
       </dl>
 
       <h2>Objeto</h2>
-      <p>Este sitio ofrece un análisis técnico automatizado de páginas web públicas en materia de accesibilidad, transparencia de la inteligencia artificial, privacidad, cookies y seguridad básica, así como servicios de auditoría, corrección y vigilancia.</p>
+      <p>Este sitio presenta Conforma, un servicio de registro de jornada para empresas con personal que trabaja fuera de la oficina, y da acceso a la aplicación con la que la plantilla ficha y la empresa gestiona el registro.</p>
 
       <h2>Naturaleza del servicio</h2>
-      <p>{site.disclaimer} Los resultados reflejan el estado técnico de las páginas analizadas en el momento del análisis y pueden contener falsos positivos o no detectar determinados incumplimientos. Las decisiones legales deben tomarse con el asesoramiento de un profesional.</p>
+      <p>{site.disclaimer} La empresa usuaria es la responsable de cumplir sus obligaciones laborales, incluida la llevanza y conservación del registro de jornada.</p>
 
-      <h2>Uso del escáner</h2>
-      <p>El usuario se compromete a no utilizar el escáner para fines ilícitos, para sobrecargar sistemas de terceros ni para eludir las limitaciones de uso. El titular puede bloquear el acceso ante usos abusivos.</p>
+      <h2>Uso de la aplicación</h2>
+      <p>El acceso a la aplicación es personal. Cada usuario se compromete a custodiar su contraseña, a registrar sus fichajes con veracidad y a no utilizar el servicio para fines ilícitos. El titular puede suspender el acceso ante usos abusivos.</p>
 
       <h2>Propiedad intelectual</h2>
       <p>Los contenidos, el diseño y el código de este sitio pertenecen a su titular o se usan con licencia. No se permite su reproducción con fines comerciales sin autorización.</p>
@@ -40,7 +40,7 @@ export default function AvisoLegalPage() {
         <a href="https://unsplash.com/license" rel="noopener noreferrer">
           Unsplash
         </a>{" "}
-        y se usan conforme a su licencia. Los datos que aparecen en los ejemplos de informe son ficticios.
+        y se usan conforme a su licencia. Las personas, empresas y fichajes que aparecen en la demostración son ficticios.
       </p>
 
       <h2>Legislación aplicable</h2>

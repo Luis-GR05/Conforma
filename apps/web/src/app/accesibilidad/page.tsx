@@ -24,7 +24,7 @@ export default function AccesibilidadPage() {
       </ul>
 
       <h2>Contenido no accesible conocido</h2>
-      <p>La comprobación antiabuso de terceros (Cloudflare Turnstile) puede mostrar, en casos excepcionales, un desafío interactivo cuya accesibilidad no controlamos. Si no puedes completarlo, escríbenos y haremos el análisis por ti.</p>
+      <p>No conocemos contenido inaccesible. Si encuentras alguno, escríbenos y lo corregiremos.</p>
 
       <h2>Preparación de esta declaración</h2>
       <p>Declaración preparada el 21 de octubre de 2026 mediante autoevaluación con herramientas automáticas y revisión con teclado. Se revisará al menos una vez al año.</p>

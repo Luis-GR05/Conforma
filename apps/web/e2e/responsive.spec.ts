@@ -15,7 +15,7 @@ const VIEWPORTS = [
   { name: "escritorio 1920", width: 1920, height: 1080 },
 ] as const;
 
-const PAGES = ["/", "/aviso-legal", "/privacidad", "/cookies", "/accesibilidad"];
+const PAGES = ["/", "/demo", "/descargar", "/entrar", "/aviso-legal", "/privacidad", "/cookies", "/accesibilidad"];
 
 test.describe("responsive", () => {
   test.skip(({ isMobile }) => isMobile, "Los anchos se fijan explícitamente; basta con un proyecto.");

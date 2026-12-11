@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/aviso-legal", "/privacidad", "/cookies", "/accesibilidad", "/no-existe"];
+const PAGES = ["/", "/demo", "/descargar", "/entrar", "/aviso-legal", "/privacidad", "/cookies", "/accesibilidad", "/no-existe"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"];
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -53,26 +53,4 @@ test("el cambio de tema persiste sin cookies", async ({ page, context }) => {
   await page.reload();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(before);
   expect(await context.cookies()).toEqual([]);
-});
-
-test.describe("demo del escáner", () => {
-  test.use({ reducedMotion: "reduce" });
-
-  test("escanea, muestra los fallos y pasa axe con los resultados visibles", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Escanear esta web" }).click();
-    await expect(page.getByText("5 fallos, 2 críticos")).toBeVisible();
-
-    const marker = page.getByRole("button", { name: /Fallo 3:/ });
-    await marker.click();
-    await expect(marker).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("heading", { name: "La imagen principal no tiene texto alternativo" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Corregido" }).click();
-    await expect(page.getByLabel("Código corregido")).toContainText('alt="Mesa con tostadas');
-
-    const results = await new AxeBuilder({ page }).include("#demo").withTags(WCAG_TAGS).analyze();
-    const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
-  });
 });
