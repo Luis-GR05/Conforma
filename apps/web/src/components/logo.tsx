@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 // Logotipo de Conforma: la «c» es el símbolo (círculo abierto con un check verde).
-// Trazados exportados de marca/conforma-logo-horizontal.svg y marca/conforma-simbolo.svg.
+// Trazados exportados de docs/marca/logos/conforma-logo-horizontal.svg y conforma-simbolo.svg.
 
 interface MarkProps {
   className?: string;
