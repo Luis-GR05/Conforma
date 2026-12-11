@@ -1,0 +1,15 @@
+# Desde la raíz del repo: fly deploy . --config apps/worker/fly.toml --dockerfile apps/worker/Dockerfile
+app = "conforma-worker"
+primary_region = "mad"
+
+[build]
+  dockerfile = "apps/worker/Dockerfile"
+
+[deploy]
+  strategy = "immediate"
+
+# Proceso en segundo plano: sin servicio HTTP ni autoescalado a cero.
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

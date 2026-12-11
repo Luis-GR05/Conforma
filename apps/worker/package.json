@@ -1,0 +1,28 @@
+{
+  "name": "@conforma/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@conforma/core": "workspace:*",
+    "@supabase/supabase-js": "^2.118.0",
+    "axe-core": "^4.14.0",
+    "playwright": "1.64.1",
+    "robots-parser": "^3.0.1",
+    "tsx": "^4.20.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@types/node": "^20.19.17",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
