@@ -59,6 +59,13 @@ Configuración en GitHub (Settings › Secrets and variables › Actions):
 | `ANDROID_KEYSTORE_BASE64` | Secreto | Almacén de claves de Android en base64. Sin él cada versión se firma con una clave nueva y hay que desinstalar la anterior. |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Secretos | Contraseñas y alias de esa clave. |
 
+Crear la clave de Android una sola vez y guardar el archivo en lugar seguro (sin él no se pueden publicar actualizaciones):
+
+```bash
+keytool -genkeypair -keystore conforma.jks -alias conforma -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Conforma, C=ES"
+base64 -w0 conforma.jks   # el resultado va en ANDROID_KEYSTORE_BASE64
+```
+
 Compilar en local (Node 24, JDK 21 y Android SDK):
 
 ```bash
