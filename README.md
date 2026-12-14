@@ -59,7 +59,7 @@ Configuración en GitHub (Settings › Secrets and variables › Actions):
 
 | Nombre | Tipo | Para qué |
 | --- | --- | --- |
-| `CONFORMA_URL` | Variable | Dirección https de la web, por ejemplo `https://fichajes.miempresa.es`. Sin ella se compila pero no se publica. |
+| `CONFORMA_URL` | Variable | Dirección https de la web. Si no existe, se usa `https://conforma.onrender.com`. |
 | `ANDROID_KEYSTORE_BASE64` | Secreto | Almacén de claves de Android en base64. Sin él cada versión se firma con una clave nueva y hay que desinstalar la anterior. |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Secretos | Contraseñas y alias de esa clave. |
 

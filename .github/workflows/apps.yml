@@ -1,7 +1,7 @@
 name: Apps nativas
 
 # Compila la app de Android y la de escritorio (Windows, Mac y Linux).
-# En main, si la variable CONFORMA_URL tiene la dirección de la web, publica los instaladores
+# En main publica los instaladores (contra CONFORMA_URL o, si no existe, la web de Render)
 # como última versión: /descargar los enlaza desde ahí.
 
 on:
@@ -23,9 +23,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CONFORMA_URL: ${{ vars.CONFORMA_URL }}
+  CONFORMA_URL: ${{ vars.CONFORMA_URL || 'https://conforma.onrender.com' }}
   VERSION: 1.0.${{ github.run_number }}
-  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CONFORMA_URL != '' }}
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
 jobs:
   android:
@@ -149,7 +149,7 @@ jobs:
   publicar:
     name: Publicar versión
     needs: [android, escritorio]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CONFORMA_URL != ''
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
