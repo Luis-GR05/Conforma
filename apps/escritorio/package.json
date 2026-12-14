@@ -1,0 +1,78 @@
+{
+  "name": "@conforma/escritorio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Conforma para Windows, Mac y Linux: sigue en la bandeja del sistema con la jornada abierta.",
+  "author": "Conforma",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "es.conforma.escritorio",
+    "productName": "Conforma",
+    "copyright": "Conforma",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "config.json"
+    ],
+    "extraMetadata": {
+      "main": "src/main.cjs",
+      "desktopName": "conforma.desktop"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Conforma-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Conforma"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "artifactName": "Conforma-Mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "artifactName": "Conforma-Linux.${ext}",
+      "executableName": "conforma",
+      "syncDesktopName": true
+    },
+    "executableName": "conforma"
+  },
+  "repository": "github:Luis-GR05/Conforma"
+}

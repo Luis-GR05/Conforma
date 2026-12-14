@@ -36,7 +36,9 @@ export function useInstall() {
 
   useEffect(() => {
     setPlatform(detectPlatform());
-    setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+    // Dentro de la app nativa (Android o escritorio) ya está instalada.
+    const native = window as Window & { Capacitor?: { isNativePlatform?: () => boolean } };
+    setInstalled(window.matchMedia("(display-mode: standalone)").matches || Boolean(native.Capacitor?.isNativePlatform?.()) || Boolean(window.conformaEscritorio));
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setPrompt(event as InstallPromptEvent);

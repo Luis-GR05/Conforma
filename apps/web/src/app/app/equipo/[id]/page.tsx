@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeftIcon, NavigationArrowIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,11 +6,13 @@ import { DayBar, Legend, PageTitle, Panel, Stat, StatusBadge } from "@/component
 import { EditUserForm, ResetPasswordForm } from "@/components/app/user-forms";
 import { duration } from "@/lib/demo/timesheet";
 import { requireViewer } from "@/lib/server/app/session";
-import { findCompany, findUser, now, ROLE_LABELS, userDays } from "@/lib/server/app/store";
+import { findCompany, findUser, lastPosition, now, ROLE_LABELS, userDays } from "@/lib/server/app/store";
 import { dayLabel, memberView, workedMinutes } from "@/lib/server/app/views";
 import { toggleUser } from "../../actions";
 
 export const metadata: Metadata = { title: "Persona" };
+
+const TIME = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,6 +28,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const days = userDays(member.id).slice(0, 8);
   const back = viewer.role === "admin" ? `/app/empresas/${company.id}` : "/app/equipo";
   const isSelf = viewer.id === member.id;
+  const position = lastPosition(member.id);
 
   return (
     <>
@@ -55,6 +58,21 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           <Stat label="Hoy" value={duration(view.todayMinutes)} tone="primary" />
           <Stat label="Esta semana" value={duration(view.weekMinutes)} hint={`de ${member.weeklyHours} h`} />
         </div>
+      ) : null}
+
+      {position ? (
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <NavigationArrowIcon aria-hidden="true" weight="fill" className="size-4 text-primary" />
+          Última posición desde la app a las {TIME.format(position.at)}, con unos {position.accuracy} m de margen.
+          <a
+            href={`https://www.openstreetmap.org/?mlat=${position.lat}&mlon=${position.lng}#map=16/${position.lat}/${position.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline underline-offset-4"
+          >
+            Ver en el mapa
+          </a>
+        </p>
       ) : null}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">

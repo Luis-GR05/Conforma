@@ -14,3 +14,9 @@ supabase/.temp/
 
 # Editor
 .idea/
+
+# Apps nativas
+apps/escritorio/config.json
+apps/movil/android/app/release/
+*.keystore
+*.jks

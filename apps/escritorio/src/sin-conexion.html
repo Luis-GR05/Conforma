@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <title>Sin conexión · Conforma</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fafafa; color: #0a0a0b; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
+      img { width: 64px; height: 64px; }
+      h1 { font-size: 1.25rem; margin: 20px 0 8px; }
+      p { color: #52525b; margin: 0; max-width: 22rem; line-height: 1.5; }
+      button { margin-top: 24px; min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: #15803d; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="icono.png" alt="" />
+      <h1>Sin conexión</h1>
+      <p>Cuando vuelva la red, sigue fichando donde lo dejaste. La jornada no se interrumpe.</p>
+      <button type="button" id="reintentar">Reintentar</button>
+    </main>
+    <script>
+      document.getElementById("reintentar").addEventListener("click", () => {
+        const back = new URLSearchParams(location.search).get("volver");
+        if (back && /^https?:/.test(back)) location.href = back;
+      });
+      setTimeout(() => document.getElementById("reintentar").click(), 15000);
+    </script>
+  </body>
+</html>

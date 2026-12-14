@@ -6,7 +6,10 @@ import {
   createSession,
   createUser,
   DEMO_ACCOUNTS,
+  daySegments,
   findUserByEmail,
+  lastPosition,
+  recordPosition,
   resetAppStore,
   seatsUsed,
   sessionUser,
@@ -56,5 +59,24 @@ describe("app: cuentas, roles y fichaje", () => {
     expect(clockIn(elena.id, "desplazamiento", null).ok).toBe(false);
     expect(clockIn(elena.id, "desplazamiento", null, { from: "madrid", to: "toledo", mode: "coche", km: 72 }).ok).toBe(true);
     expect(clockIn(elena.id, "llegada", null).ok).toBe(true);
+  });
+
+  it("guarda la posición de la app solo con la jornada abierta", () => {
+    const user = createUser({ companyId: findUserByEmail(DEMO_ACCOUNTS.cliente.email)!.companyId!, role: "cliente", name: "Ruta", email: "ruta@x.example", password: "12345678", jobTitle: "", center: null, weeklyHours: 40 });
+    expect(user.ok).toBe(true);
+    const id = findUserByEmail("ruta@x.example")!.id;
+    const fix = { lat: 40.4168, lng: -3.7038, accuracy: 12, at: 1_000 };
+
+    expect(daySegments(id)).toHaveLength(0);
+    expect(recordPosition(id, fix).ok).toBe(false);
+
+    expect(clockIn(id, "entrada", null).ok).toBe(true);
+    expect(recordPosition(id, fix).ok).toBe(true);
+    expect(recordPosition(id, { ...fix, lat: 0, at: 500 }).ok).toBe(true);
+    expect(lastPosition(id)?.lat).toBe(40.4168);
+
+    expect(clockIn(id, "salida", null).ok).toBe(true);
+    expect(lastPosition(id)).toBeUndefined();
+    expect(recordPosition(id, { ...fix, at: 2_000 }).ok).toBe(false);
   });
 });

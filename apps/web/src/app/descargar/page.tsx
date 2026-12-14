@@ -4,7 +4,7 @@ import { DownloadOptions } from "./download-options";
 
 export const metadata: Metadata = {
   title: "Descargar la app",
-  description: "Instala Conforma en el móvil, la tableta o el ordenador y empieza a fichar.",
+  description: "Descarga Conforma para Android, Windows y Mac. La jornada sigue registrándose aunque cierres la app.",
 };
 
 export default function DownloadPage() {
@@ -15,7 +15,7 @@ export default function DownloadPage() {
           Descarga Conforma <em className="text-primary">en tu dispositivo.</em>
         </h1>
         <p className="mt-5 max-w-xl text-lg text-muted">
-          La misma app en el móvil, la tableta y el ordenador. Se instala en segundos, abre directamente en el acceso y no ocupa casi espacio.
+          App nativa para Android, Windows y Mac. Ficha desde el móvil o el ordenador y la jornada sigue en marcha en segundo plano, aunque cierres la app o bloquees la pantalla.
         </p>
         <DownloadOptions />
       </section>

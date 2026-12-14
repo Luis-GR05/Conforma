@@ -1,0 +1,169 @@
+name: Apps nativas
+
+# Compila la app de Android y la de escritorio (Windows, Mac y Linux).
+# En main, si la variable CONFORMA_URL tiene la dirección de la web, publica los instaladores
+# como última versión: /descargar los enlaza desde ahí.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/movil/**"
+      - "apps/escritorio/**"
+      - ".github/workflows/apps.yml"
+  pull_request:
+    paths:
+      - "apps/movil/**"
+      - "apps/escritorio/**"
+      - ".github/workflows/apps.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CONFORMA_URL: ${{ vars.CONFORMA_URL }}
+  VERSION: 1.0.${{ github.run_number }}
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CONFORMA_URL != '' }}
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Dependencias
+        run: pnpm install --frozen-lockfile --filter @conforma/movil
+
+      - name: Clave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/conforma.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            {
+              echo "CONFORMA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "CONFORMA_KEY_ALIAS=$KEY_ALIAS"
+              echo "CONFORMA_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            } >> "$GITHUB_ENV"
+          else
+            # Sin clave guardada se firma con una de un solo uso: instala, pero cada versión pide desinstalar la anterior.
+            echo "::warning::Falta el secreto ANDROID_KEYSTORE_BASE64; el APK se firma con una clave temporal."
+            password="$(openssl rand -hex 16)"
+            echo "::add-mask::$password"
+            keytool -genkeypair -keystore "$keystore" -storepass "$password" -keypass "$password" -alias conforma \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Conforma, C=ES" -noprompt
+            {
+              echo "CONFORMA_KEYSTORE_PASSWORD=$password"
+              echo "CONFORMA_KEY_ALIAS=conforma"
+              echo "CONFORMA_KEY_PASSWORD=$password"
+            } >> "$GITHUB_ENV"
+          fi
+          echo "CONFORMA_KEYSTORE=$keystore" >> "$GITHUB_ENV"
+
+      - name: Sincronizar Capacitor
+        working-directory: apps/movil
+        env:
+          CONFORMA_REQUIRE_URL: ${{ env.PUBLISH == 'true' && '1' || '0' }}
+        run: pnpm exec cap sync android
+
+      - name: Compilar APK
+        working-directory: apps/movil/android
+        env:
+          CONFORMA_VERSION_CODE: ${{ github.run_number }}
+          CONFORMA_VERSION_NAME: ${{ env.VERSION }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          mkdir -p "$GITHUB_WORKSPACE/salida"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/salida/Conforma-Android.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: salida/Conforma-Android.apk
+          if-no-files-found: error
+
+  escritorio:
+    name: Escritorio (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, target: --win }
+          - { name: Mac, os: macos-latest, target: --mac }
+          - { name: Linux, os: ubuntu-latest, target: --linux }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Dependencias
+        run: pnpm install --frozen-lockfile --filter @conforma/escritorio
+
+      - name: Dirección de la web
+        shell: bash
+        run: |
+          if [ "$PUBLISH" = "true" ] && [[ ! "$CONFORMA_URL" =~ ^https:// ]]; then
+            echo "::error::CONFORMA_URL tiene que ser una dirección https."
+            exit 1
+          fi
+          node -e 'require("fs").writeFileSync("apps/escritorio/config.json", JSON.stringify({ url: process.env.CONFORMA_URL || "http://localhost:3000" }))'
+
+      - name: Compilar
+        working-directory: apps/escritorio
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm exec electron-builder ${{ matrix.target }} --publish never -c.extraMetadata.version="$VERSION"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-${{ matrix.name }}
+          path: |
+            apps/escritorio/dist/Conforma-Windows.exe
+            apps/escritorio/dist/Conforma-Mac.dmg
+            apps/escritorio/dist/Conforma-Linux.AppImage
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar versión
+    needs: [android, escritorio]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CONFORMA_URL != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: salida
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Conforma ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          make_latest: "true"
+          body: |
+            Instaladores de Conforma para Android, Windows, Mac y Linux. Se descargan desde la página /descargar de la web.
+          files: salida/*

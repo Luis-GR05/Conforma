@@ -59,10 +59,20 @@ interface Session {
   expiresAt: number;
 }
 
+/** Última posición que envía la app nativa mientras la jornada está abierta. */
+export interface Position {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  /** Milisegundos desde 1970, según el GPS del móvil. */
+  at: number;
+}
+
 interface AppState {
   companies: Company[];
   users: User[];
   sheets: Timesheets;
+  positions: Map<string, Position>;
   sessions: Map<string, Session>;
   loginAttempts: Map<string, number[]>;
 }
@@ -232,7 +242,7 @@ function seed(): AppState {
     sheets.set(id, days);
   });
 
-  return { companies, users, sheets, sessions: new Map(), loginAttempts: new Map() };
+  return { companies, users, sheets, positions: new Map(), sessions: new Map(), loginAttempts: new Map() };
 }
 
 const g = globalThis as typeof globalThis & { __conformaApp?: AppState };
@@ -378,6 +388,21 @@ function defaultPlace(user: User, arrivedAt: Segment | undefined): string {
   return user.center ? `Centro · ${user.center}` : "Sin ubicación";
 }
 
+/** Las posiciones solo se guardan con la jornada abierta; al salir se descarta la última. */
+export function recordPosition(userId: string, position: Position): Result {
+  const user = findUser(userId);
+  if (!user || user.role !== "cliente") return { ok: false, error: "Solo los clientes envían su posición." };
+  const open = clockState(daySegments(userId));
+  if (open === "off" || open === "done") return { ok: false, error: "No hay jornada abierta." };
+  const last = state().positions.get(userId);
+  if (!last || position.at >= last.at) state().positions.set(userId, position);
+  return { ok: true };
+}
+
+export function lastPosition(userId: string): Position | undefined {
+  return state().positions.get(userId);
+}
+
 export function clockIn(userId: string, action: ClockAction, placeInput: string | null, trip?: TripInput): Result {
   const user = findUser(userId);
   if (!user || user.role !== "cliente") return { ok: false, error: "Solo los clientes fichan jornada." };
@@ -409,6 +434,7 @@ export function clockIn(userId: string, action: ClockAction, placeInput: string 
       segments.push({ kind: "travel", start: at, end: null, place: "Desplazamiento", ...trip });
       break;
     case "salida":
+      state().positions.delete(userId);
       break;
   }
   return { ok: true };

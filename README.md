@@ -12,7 +12,7 @@ Cumple la obligación de registrar la jornada diaria (art. 34.9 del Estatuto de 
 
 - `/` landing con el producto, los sectores, la normativa y preguntas frecuentes.
 - `/demo` panel de demostración navegable, sin cuenta.
-- `/descargar` instalación de la app en Android, iPhone, Windows y Mac.
+- `/descargar` descarga de la app nativa para Android, Windows y Mac, e instalación en iPhone desde Safari.
 
 **Aplicación** (`/entrar` y `/app`), con tres roles:
 
@@ -22,7 +22,16 @@ Cumple la obligación de registrar la jornada diaria (art. 34.9 del Estatuto de 
 | Empresa | Ve quién está trabajando o de viaje, da de alta a su equipo, revisa y exporta las jornadas en CSV, los viajes y las estadísticas. |
 | Cliente | Ficha entrada, pausas, desplazamientos y salida, y consulta su historial y sus viajes. |
 
-La app es instalable (PWA): en el móvil abre a pantalla completa con barra de pestañas y en el ordenador con barra lateral.
+**Apps nativas**
+
+| App | Carpeta | Qué hace en segundo plano |
+| --- | --- | --- |
+| Android (APK) | `apps/movil` | Con la jornada abierta mantiene un aviso fijo («Jornada en curso») y un servicio que sigue enviando la posición aunque se cierre la app o se bloquee la pantalla. Al fichar la salida se detiene. |
+| Windows, Mac y Linux | `apps/escritorio` | Al cerrar la ventana queda en la bandeja del sistema con el estado de la jornada, arranca con el equipo y no frena los temporizadores. |
+
+Las dos abren la web de la empresa, así que cualquier cambio en la web llega a las apps sin reinstalar. En iPhone se instala desde Safari como app web.
+
+La empresa ve en la ficha de cada persona su última posición mientras tiene la jornada abierta.
 
 ## Puesta en marcha
 
@@ -37,6 +46,28 @@ pnpm dev
 La web queda en http://localhost:3000. En `/entrar` hay accesos rápidos para probar los tres roles.
 
 Los datos viven en la memoria del servidor: empresas, personas y fichajes de ejemplo se cargan al arrancar y se pierden al reiniciarlo. Las cuentas de ejemplo están en `apps/web/src/lib/server/app/store.ts`.
+
+## Apps nativas
+
+La compilación la hace GitHub Actions (`.github/workflows/apps.yml`) en cada cambio de `apps/movil` o `apps/escritorio`. En `main` publica los instaladores como última versión del repositorio y `/descargar` los enlaza desde ahí.
+
+Configuración en GitHub (Settings › Secrets and variables › Actions):
+
+| Nombre | Tipo | Para qué |
+| --- | --- | --- |
+| `CONFORMA_URL` | Variable | Dirección https de la web, por ejemplo `https://fichajes.miempresa.es`. Sin ella se compila pero no se publica. |
+| `ANDROID_KEYSTORE_BASE64` | Secreto | Almacén de claves de Android en base64. Sin él cada versión se firma con una clave nueva y hay que desinstalar la anterior. |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Secretos | Contraseñas y alias de esa clave. |
+
+Compilar en local (Node 24, JDK 21 y Android SDK):
+
+```bash
+cd apps/movil
+CONFORMA_URL=https://fichajes.miempresa.es pnpm apk
+
+cd apps/escritorio
+CONFORMA_URL=http://localhost:3000 pnpm start   # probar contra la web en local
+```
 
 ## Scripts
 
@@ -59,6 +90,8 @@ apps/web/
   src/lib/server/     Cuentas, sesiones, fichajes y vistas de la aplicación
   public/             Iconos de la app, fotos, service worker y página sin conexión
   test/  e2e/         Pruebas unitarias y de extremo a extremo
+apps/movil/           App de Android (Capacitor) con jornada en segundo plano
+apps/escritorio/      App de Windows, Mac y Linux (Electron) en la bandeja del sistema
 docs/
   propuesta/          Propuesta del proyecto
   marca/              Manual de identidad y logotipos
@@ -68,4 +101,4 @@ docs/
 
 ## Tecnología
 
-Next.js 15 (App Router y server actions), React 19, Tailwind CSS 4, Motion, Phosphor Icons y Zod. Contraseñas cifradas con scrypt, sesión en cookie httpOnly y política de seguridad de contenidos con nonce.
+Next.js 15 (App Router y server actions), React 19, Tailwind CSS 4, Motion, Phosphor Icons y Zod. Apps nativas con Capacitor 9 (Android) y Electron (escritorio). Contraseñas cifradas con scrypt, sesión en cookie httpOnly y política de seguridad de contenidos con nonce.

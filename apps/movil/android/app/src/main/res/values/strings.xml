@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Conforma</string>
+    <string name="title_activity_main">Conforma</string>
+    <string name="package_name">es.conforma.app</string>
+    <string name="custom_url_scheme">es.conforma.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Jornada en curso</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_stat_conforma</string>
+    <string name="capacitor_background_geolocation_notification_color">#16A34A</string>
+</resources>
