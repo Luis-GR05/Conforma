@@ -1,0 +1,24 @@
+# Despliegue en Render: New › Blueprint › este repositorio.
+# Un solo servidor Node con los datos en memoria (modo demostración). En el plan gratuito
+# el servidor se duerme tras 15 minutos sin visitas y al despertar vuelven los datos de ejemplo.
+services:
+  - type: web
+    name: conforma
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --filter @conforma/web && pnpm --filter @conforma/web build
+    startCommand: pnpm --filter @conforma/web start
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - apps/web/**
+        - pnpm-lock.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DEMO_MODE
+        value: "true"

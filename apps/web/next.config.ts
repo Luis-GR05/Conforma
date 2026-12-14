@@ -11,6 +11,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // En Render la dirección pública llega en RENDER_EXTERNAL_URL si no se fija NEXT_PUBLIC_SITE_URL.
+  env: {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000",
+  },
   // Fotos de Unsplash (licencia libre) servidas por el optimizador: el visitante no contacta con terceros.
   images: {
     formats: ["image/avif", "image/webp"],

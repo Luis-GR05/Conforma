@@ -47,6 +47,10 @@ La web queda en http://localhost:3000. En `/entrar` hay accesos rápidos para pr
 
 Los datos viven en la memoria del servidor: empresas, personas y fichajes de ejemplo se cargan al arrancar y se pierden al reiniciarlo. Las cuentas de ejemplo están en `apps/web/src/lib/server/app/store.ts`.
 
+## Despliegue
+
+`render.yaml` publica la web en Render: en render.com, New › Blueprint y elegir este repositorio. Cada push a `main` la vuelve a desplegar. Los datos siguen en memoria, así que en el plan gratuito se reinician cuando el servidor se duerme.
+
 ## Apps nativas
 
 La compilación la hace GitHub Actions (`.github/workflows/apps.yml`) en cada cambio de `apps/movil` o `apps/escritorio`. En `main` publica los instaladores como última versión del repositorio y `/descargar` los enlaza desde ahí.
