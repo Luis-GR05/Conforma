@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sin conexión · Conforma</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fafafa; color: #0a0a0b; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
+      img { width: 64px; height: 64px; }
+      h1 { font-size: 1.25rem; margin: 20px 0 8px; }
+      p { color: #52525b; margin: 0; max-width: 22rem; line-height: 1.5; }
+      button { margin-top: 24px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #15803d; color: #fff; font: inherit; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="icono.png" alt="" />
+      <h1>Sin conexión</h1>
+      <p>Cuando vuelva la señal, sigue fichando donde lo dejaste. La jornada no se interrumpe.</p>
+      <button type="button" onclick="history.length > 1 ? history.back() : location.reload()">Reintentar</button>
+    </main>
+  </body>
+</html>

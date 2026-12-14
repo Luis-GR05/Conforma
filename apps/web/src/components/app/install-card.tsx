@@ -1,12 +1,13 @@
 "use client";
 
 import { CheckCircleIcon, DeviceMobileIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useInstall } from "./install";
 
 const STEPS = {
   ios: "En Safari, toca Compartir y luego «Añadir a pantalla de inicio».",
-  android: "En Chrome, abre el menú ⋮ y toca «Instalar aplicación».",
-  desktop: "En Chrome o Edge, pulsa el icono de instalar de la barra de direcciones.",
+  android: "Descarga la app para Android: la jornada sigue aunque la cierres.",
+  desktop: "Descarga la app para Windows o Mac: queda junto al reloj con la jornada en marcha.",
 } as const;
 
 /** Tarjeta para instalar la app en el dispositivo actual. */
@@ -23,7 +24,12 @@ export function InstallCard() {
           <p className="mt-1 text-sm text-muted">
             {installed ? "Ya abres Conforma desde tu pantalla de inicio." : platform ? STEPS[platform] : "Tenla a un toque desde la pantalla de inicio."}
           </p>
-          {canPrompt && !installed ? (
+          {!installed && platform && platform !== "ios" ? (
+            <Link href="/descargar" className="btn btn-primary btn-sm mt-3">
+              <DownloadSimpleIcon aria-hidden="true" weight="bold" className="size-4" />
+              Descargar la app
+            </Link>
+          ) : canPrompt && !installed ? (
             <button type="button" onClick={() => void install()} className="btn btn-primary btn-sm mt-3">
               <DownloadSimpleIcon aria-hidden="true" weight="bold" className="size-4" />
               Instalar ahora
