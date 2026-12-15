@@ -103,6 +103,7 @@ jobs:
   escritorio:
     name: Escritorio (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -149,7 +150,8 @@ jobs:
   publicar:
     name: Publicar versión
     needs: [android, escritorio]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Publica aunque falle alguna plataforma de escritorio (p. ej. sin máquinas Mac libres en GitHub).
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
